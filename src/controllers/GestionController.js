@@ -398,6 +398,15 @@ const mapListRow = (row, camposLista = []) => {
     fechaRetiroTransporte: row.FechaRetiroTransporte,
     idCurso: row.IDCurso,
     nombreCurso: row.nombre_curso || row.nombreCurso || row.IDCurso || '',
+    /** Nombre del curso el año siguiente (cursos_2025.cursoPosterior). */
+    cursoPosterior: (() => {
+      const raw = String(row.curso_posterior ?? row.cursoPosterior ?? '').trim();
+      return !raw || raw === '0' ? '' : raw;
+    })(),
+    anioSiguiente:
+      row.año != null && String(row.año).trim() !== '' && Number.isFinite(Number(row.año))
+        ? Number(row.año) + 1
+        : null,
     codigoFacturacion: row.Codigo_Facturacion || '',
     documentoParticipante: row.validador_participante,
     nombreParticipante: row.nombre_participante || '',
@@ -721,6 +730,7 @@ export const listarInscripcionesGestion = async (req, res) => {
          i.validador_responsable,
          i.nombreCurso,
          c.Nombre_del_curso AS nombre_curso,
+         c.cursoPosterior AS curso_posterior,
          c.Codigo_Facturacion,
          c.Tarifa_Curso,
          c.Actividad AS actividad_id,
